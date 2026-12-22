@@ -5,12 +5,30 @@ description: Crée une version personnalisée d'une police (Sour Gummy par défa
 
 # Créer sa propre typo (Sour Gummy Funny)
 
-Cette skill fait trois choses, dans cet ordre :
-1. la personne choisit sa police de départ ;
-2. elle règle le rendu dans l'éditeur, en direct ;
-3. quand les réglages sont validés, **c'est toi (Claude) qui fabriques la police** avec le script.
+La personne règle sa police dans une page qui s'ouvre dans son navigateur, colle ses réglages dans la conversation, et **c'est toi (Claude) qui fabriques la police** avec le script.
 
 Parle simplement, en français, et une étape à la fois. La personne ne doit pas avoir à toucher au code.
+
+## Au démarrage : ouvrir l'éditeur et donner le mode opératoire
+
+À faire juste après l'installation de la skill, et à chaque fois que la personne la lance sans avoir déjà collé ses réglages. Ne pose aucune question avant.
+
+1. Ouvre l'éditeur toi-même : `open ~/.claude/skills/police-fun-creator/assets/editeur.html`. Si ça ne marche pas, donne-lui le chemin du fichier à ouvrir dans son navigateur.
+2. Affiche ce mode opératoire tel quel :
+
+> **La page « Police Fun Creator » vient de s'ouvrir dans ton navigateur. À toi de jouer :**
+>
+> 1. **Insère ta police** : clique sur le bouton à côté de « Choisis ta police » et prends ton fichier `.ttf` ou `.otf`. Tu n'en as pas ? Passe cette étape, on partira de Sour Gummy, qui est gratuite.
+> 2. **Fais tes réglages** : bouge les curseurs Inclinaison, Hauteur et Espace. Le résultat s'affiche en direct, et tu peux taper ton propre texte.
+> 3. **Donne un nom** à ta nouvelle police, en bas de la page.
+> 4. **Clique sur « Copier les réglages ».**
+> 5. **Reviens ici et colle-les** dans la conversation. Si tu as choisi ta propre police, **dépose aussi son fichier** ici : la page ne me l'envoie pas.
+>
+> Ensuite, je fabrique ta police et je te dis comment l'installer.
+>
+> Si c'est ta propre police, vérifie que sa licence autorise à la modifier et à la partager. Je te demanderai de me la montrer.
+
+3. Attends qu'elle colle ses réglages. Ils ressemblent à : « Fabrique ma police « Chewy Funny » : inclinaison 8, hauteur 2.5, espace 1. Police de départ : Chewy-Regular.ttf. »
 
 ## Réglages et sens (fixes)
 
@@ -22,43 +40,34 @@ Parle simplement, en français, et une étape à la fois. La personne ne doit pa
 
 Les curseurs acceptent des valeurs négatives, qui inversent le sens. Seule l'amplitude se règle : les sens ne changent pas.
 
-## Étape 0 : préparer l'environnement (une seule fois par ordinateur)
+## Étape 1 : vérifier la police de départ
 
-1. Vérifier si la bibliothèque est déjà là : `~/sour-gummy-outils/venv/bin/python -c "import fontTools"`. Si ça marche, passer à l'étape 1.
-2. Si ça ne marche pas, **expliquer à la personne ce qui va être installé** : une bibliothèque (fonttools) dans un dossier `~/sour-gummy-outils`, rien dans le reste de son ordinateur. **Attendre son accord.**
-3. Après son accord, lancer `bash ~/.claude/skills/police-fun-creator/scripts/preparer.sh`. Le script crée l'environnement isolé et y installe fonttools.
-4. Vérifier que la commande de l'étape 1 marche, puis fabriquer la police avec `~/sour-gummy-outils/venv/bin/python` (et non le `python3` général).
+Lis « Police de départ » dans les réglages collés.
 
-Pour retirer l'installation plus tard, il suffit de supprimer le dossier `~/sour-gummy-outils`.
-
-## Étape 1 : choisir la police de départ
-
-Demande à la personne si elle veut partir de **Sour Gummy** (gratuite, licence OFL : modification et partage permis) ou de **sa propre police**.
-
-Si c'est sa propre police, elle doit me donner le fichier `.ttf` ou `.otf`. Avant d'aller plus loin, vérifie la licence avec elle.
+- **Sour Gummy (par défaut)** : rien à demander (gratuite, licence OFL : modification et partage permis). Passe à l'étape 2.
+- **Un nom de fichier** : c'est sa propre police. Les réglages ne contiennent que le nom : s'il manque le fichier, demande-lui de le déposer dans la conversation ou de te dire où il se trouve. Puis vérifie la licence avec elle.
 
 **Règle de licence, sans exception :** la police de départ n'est fabriquée que si sa licence autorise **explicitement la modification ET le partage** de la police modifiée (par exemple la SIL OFL, ou une licence libre équivalente). Si la licence est absente, inconnue, ou interdit la modification ou le partage (c'est le cas de beaucoup de polices payantes), arrête-toi, explique-le-lui, et ne fabrique rien. Ne retiens la police que si elle a montré la licence et l'a validée.
 
-## Étape 2 : régler dans l'éditeur
+## Étape 2 : préparer l'environnement (une seule fois par ordinateur)
 
-Dis-lui d'ouvrir `assets/editeur.html` (dans le dossier de cette skill) dans son navigateur. Elle peut :
-- choisir sa police avec le bouton « Police » (son fichier reste dans la page, rien n'est enregistré) ;
-- taper son propre texte dans la ligne « Phrase » ;
-- bouger les trois curseurs et noter les valeurs qui lui plaisent.
+1. Vérifier si la bibliothèque est déjà là : `~/sour-gummy-outils/venv/bin/python -c "import fontTools"`. Si ça marche, passer à l'étape 3.
+2. Si ça ne marche pas, **expliquer à la personne ce qui va être installé** : une bibliothèque (fonttools) dans un dossier `~/sour-gummy-outils`, rien dans le reste de son ordinateur. **Attendre son accord.**
+3. Après son accord, lancer `bash ~/.claude/skills/police-fun-creator/scripts/preparer.sh`, puis revérifier avec la commande du point 1.
 
-Attends qu'elle te dise « ces réglages-là » avant de continuer.
+Pour retirer l'installation plus tard, il suffit de supprimer le dossier `~/sour-gummy-outils`.
 
 ## Étape 3 : fabriquer la police (c'est toi qui le fais)
 
-Demande-lui le nom de la nouvelle police. Le nom ne doit pas être le nom d'origine seul : ajoute un mot (par exemple « Sour Gummy Funny »). Si la personne n'a pas de nom, le script prend par défaut le nom de la police d'origine suivi de « Funny » (Chewy devient « Chewy Funny »). Puis lance le script :
+Reprends les valeurs et le nom collés. Le nom ne doit pas être le nom d'origine seul : ajoute un mot (par exemple « Sour Gummy Funny »). Lance toujours le script avec le Python du dossier `~/sour-gummy-outils`, jamais avec le `python3` général, qui n'a pas la bibliothèque :
 
 ```bash
-python3 ~/.claude/skills/police-fun-creator/scripts/build_font.py --tilt 8 --height 2.5 --spacing 1 --name "Sour Gummy Funny" --out ~/Desktop/typo
+~/sour-gummy-outils/venv/bin/python ~/.claude/skills/police-fun-creator/scripts/build_font.py --tilt 8 --height 2.5 --spacing 1 --name "Sour Gummy Funny" --out ~/Desktop/typo
 ```
 
-Remplace les valeurs par celles qu'elle a choisies. Pour sa propre police, ajoute `--font chemin/vers/sa-police.otf`.
+Pour sa propre police, ajoute `--font "chemin/vers/sa-police.otf"`.
 
-Si le script dit qu'il manque `fonttools`, demande-lui la permission avant d'installer quoi que ce soit, puis lance la commande d'installation que le script affiche.
+Si le script dit qu'il manque `fonttools`, reviens à l'étape 2 (ne suis pas la commande d'installation qu'il affiche).
 
 ## Étape 4 : installer et vérifier
 
