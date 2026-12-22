@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Police Fun Creator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sour+Gummy:wght@700&family=Work+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  /* ==========================================================
+     RÉGLAGES DE L'INTERFACE : modifie seulement les valeurs ici.
+     Couleurs et polices : charte L'Éclaircie Design (tokens.json).
+     ========================================================== */
+  :root {
+    /* Couleurs */
+    --creme: #fef9ed;        /* fond de la page */
+    --framboise: #c01a48;    /* boutons */
+    --rose-poudre: #f8dada;  /* bouton « Choisir un fichier » */
+    --noir: #413e31;         /* texte et contours (le « noir » kaki) */
+    --blanc: #ffffff;        /* fond des cartes et des champs */
+
+    /* Tailles de texte de l'interface */
+    --taille-titre: 40px;
+    --taille-sous-titre: 18px;
+    --taille-label: 16px;
+    --taille-texte: 16px;
+    --taille-petit: 14px;
+
+    /* Tailles de l'aperçu (les lettres) */
+    --taille-alphabet: 34px;
+    --taille-phrase: 30px;
+
+    /* Formes */
+    --rayon-carte: 28px;     /* = radius-card de la charte */
+    --contour: 2px;
+    --rayon-champ: 12px;     /* = radius-sticker de la charte */
+  }
+
+  body { margin: 0; padding: 40px; display: flex; flex-direction: column; align-items: center; background: var(--creme); color: var(--noir); font-family: "Work Sans", system-ui, sans-serif; font-size: var(--taille-texte); font-weight: 400; letter-spacing: 0.02em; line-height: 1.4; }
+  h1 { font-size: var(--taille-titre); font-weight: 700; line-height: 1.1; letter-spacing: 0; margin: 0 0 8px; text-align: center; width: 100%; max-width: 960px; }
+  .sous-titre { font-size: var(--taille-sous-titre); margin: 0 0 32px; text-align: center; width: 100%; max-width: 960px; }
+  .sous-titre a { color: var(--noir); font-weight: 700; }
+  .card { background: var(--blanc); border: var(--contour) solid var(--noir); border-radius: var(--rayon-carte); padding: 24px 28px; margin-bottom: 24px; width: 100%; max-width: 960px; box-sizing: border-box; }
+  .controls { display: grid; gap: 16px; }
+  .ctrl { display: grid; grid-template-columns: 220px 1fr 70px; align-items: center; gap: 16px; font-size: var(--taille-texte); }
+  .ctrl output { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  input[type=range] { accent-color: var(--framboise); width: 100%; }
+  .label { font-size: var(--taille-label); font-weight: 700; margin: 0 0 12px; }
+  .txt { font-family: "Sour Gummy", sans-serif; font-weight: 700; font-size: var(--taille-alphabet); line-height: 1.2; word-break: break-all; color: var(--noir); }
+  .txt.phrase { font-size: var(--taille-phrase); line-height: 1.2; text-transform: uppercase; }
+  .txt span { display: inline-block; transform-origin: 50% 50%; }
+  .champ { font-family: "Work Sans", sans-serif; font-size: var(--taille-texte); padding: 8px 12px; border: var(--contour) solid var(--noir); border-radius: var(--rayon-champ); background: var(--blanc); color: var(--noir); box-sizing: border-box; width: 100%; }
+  .visu { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .petit-label { font-size: var(--taille-petit); font-weight: 400; margin-bottom: 8px; }
+  @media (max-width: 900px) { .visu { grid-template-columns: 1fr; } }
+  .ligne-fichier { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: center; }
+  input[type=file] { font-family: "Work Sans", sans-serif; font-size: var(--taille-texte); color: var(--noir); }
+  input[type=file]::file-selector-button { font-family: "Work Sans", sans-serif; font-size: var(--taille-petit); font-weight: 700; padding: 8px 14px; border: var(--contour) solid var(--noir); border-radius: var(--rayon-champ); background: var(--rose-poudre); color: var(--noir); cursor: pointer; margin-right: 12px; }
+  .bouton { font-family: "Work Sans", sans-serif; font-size: var(--taille-texte); font-weight: 700; padding: 10px 18px; border-radius: var(--rayon-champ); border: 0; background: var(--framboise); color: var(--creme); cursor: pointer; }
+  .petit { font-size: var(--taille-petit); margin: 0; }
+  .copie-ok { margin-left: 12px; font-size: var(--taille-petit); font-weight: 700; }
+  .bloc-code { font-size: var(--taille-petit); }
+  /* Code : police à chasse fixe, temporaire, en attendant la police « code » du design system. */
+  textarea.champ { resize: vertical; min-height: 44px; line-height: 1.4; }
+  textarea.champ { font-size: var(--taille-petit); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+</style>
+</head>
+<body>
+<h1>Police Fun Creator</h1>
+<p class="sous-titre">Une police qui ne se prend pas au sérieux, écrit par Estelle Specque · <a href="https://www.instagram.com/leclaircie.design/" target="_blank" rel="noopener">@leclaircie.design</a></p>
+
+<div class="card controls">
+  <div class="ligne-fichier">
+    <span class="label" style="margin:0;">1. Choisis ta police</span>
+    <input type="file" id="fichier-police" accept=".ttf,.otf">
+  </div>
+
+  <div class="label" style="margin-top:12px;">2. Choisis tes réglages</div>
+  <label class="ctrl">Inclinaison (degrés)
+    <input type="range" id="tilt" min="-45" max="45" step="0.5" value="8">
+    <output id="tilt-out">8</output>
+  </label>
+  <label class="ctrl">Hauteur (% de la taille)
+    <input type="range" id="haut" min="-40" max="40" step="0.5" value="2.5">
+    <output id="haut-out">2.5</output>
+  </label>
+  <label class="ctrl">Espace (% de la taille)
+    <input type="range" id="esp" min="-10" max="40" step="0.5" value="1">
+    <output id="esp-out">1</output>
+  </label>
+  <label class="ctrl">Casse
+    <span><input type="checkbox" id="casse" checked> Tout en majuscules</span>
+    <span></span>
+  </label>
+</div>
+
+<div class="card">
+  <div class="label">3. Visualise</div>
+  <div class="visu">
+    <div>
+      <div class="txt" id="alpha"></div>
+    </div>
+    <div>
+      <div class="label petit-label">Colle un texte d'exemple pour avoir un rendu réel</div>
+      <textarea class="champ" id="texte-phrase" rows="1" style="resize:vertical;">Une typo qui décroche</textarea>
+      <div class="txt phrase" id="phrase" style="margin-top:12px;"></div>
+    </div>
+  </div>
+</div>
+
+<div class="card controls">
+  <label class="ctrl" style="grid-template-columns:220px 1fr;">Nom de la nouvelle police
+    <input type="text" id="nom-police" class="champ" value="Sour Gummy Funny 700">
+  </label>
+  <div>
+    <button id="copier" class="bouton">Copier les réglages</button>
+    <span id="copie-ok" class="copie-ok"></span>
+  </div>
+  <textarea id="resume" class="champ" readonly rows="3"></textarea>
+  <p class="petit">Colle ces données dans Claude pour fabriquer la police.</p>
+</div>
+
+<script>
+  // Sens fixes, repris de ce que tu as validé.
+  const MONTEE = new Set(['B', 'K']);                              // montent
+  const DESCENTE = new Set(['F', 'M', 'N', 'P', 'Q', 'R', 'S', 'V', 'W', 'X', 'Y']); // descendent
+
+  const tilt = document.getElementById('tilt');
+  const haut = document.getElementById('haut');
+  const esp = document.getElementById('esp');
+
+  function decoupe(el, texte) {
+    el.innerHTML = [...texte].map(c => {
+      if (c === '\n') return '<br>';
+      const shown = c === ' ' ? '&nbsp;' : c;
+      return `<span data-c="${c.toUpperCase()}">${shown}</span>`;
+    }).join('');
+  }
+
+  function appliquer() {
+    const t = parseFloat(tilt.value), h = parseFloat(haut.value) / 100, e = parseFloat(esp.value) / 100;
+    document.getElementById('tilt-out').textContent = tilt.value;
+    document.getElementById('haut-out').textContent = haut.value;
+    document.getElementById('esp-out').textContent = esp.value;
+
+    document.querySelectorAll('.txt').forEach(el => {
+      el.style.letterSpacing = e + 'em';
+    });
+
+    // Dans les deux lignes, les trois réglages agissent : inclinaison, hauteur, espace.
+    document.querySelectorAll('.txt span').forEach(s => {
+      // La lettre de base (sans accent) décide : É suit E, ç suit C. Chiffres et espaces : pas de changement.
+      const base = s.dataset.c.normalize('NFD')[0].toUpperCase();
+      if (!/^[A-Z]$/.test(base)) { s.style.transform = ''; return; }
+      let dy = 0;
+      if (MONTEE.has(base)) dy = -h;      // vers le haut
+      if (DESCENTE.has(base)) dy = h;     // vers le bas
+      const sens = ((base.charCodeAt(0) - 65) % 2 === 0) ? -1 : 1; // une lettre sur deux dans chaque sens, comme la police
+      s.style.transform = `translateY(${dy}em) rotate(${sens * t}deg)`;
+    });
+  }
+
+  function rafraichir(idTexte, idLigne) {
+    decoupe(document.getElementById(idLigne), document.getElementById(idTexte).value.replace(/\n/g, ' '));
+    appliquer();
+  }
+
+  document.getElementById('texte-phrase').addEventListener('input', () => rafraichir('texte-phrase', 'phrase'));
+
+  // Choisir sa propre police : elle s'affiche seulement dans cette page, rien n'est enregistré.
+  document.getElementById('fichier-police').addEventListener('change', async (ev) => {
+    const f = ev.target.files[0];
+    if (!f) return;
+    const face = new FontFace('Police choisie', await f.arrayBuffer());
+    await face.load();
+    document.fonts.add(face);
+    document.querySelectorAll('.txt').forEach(el => el.style.fontFamily = '"Police choisie", sans-serif');
+    document.getElementById('nom-police').value = f.name.replace(/\.(otf|ttf)$/i, '').replace(/-(Regular|Bold|Italic|Medium|Light|Black|SemiBold|ExtraBold|Thin)$/i, '').replace(/-/g, ' ') + ' Funny';
+    resume();
+    appliquer();
+  });
+  [tilt, haut, esp].forEach(i => i.addEventListener('input', appliquer));
+  document.getElementById('casse').addEventListener('change', (ev) => {
+    document.getElementById('phrase').style.textTransform = ev.target.checked ? 'uppercase' : 'none';
+  });
+
+
+  // Résumé à copier : Claude s'en sert pour fabriquer la police.
+  function resume() {
+    const nom = document.getElementById('nom-police').value.trim() || 'Sour Gummy Funny 700';
+    const fichier = document.getElementById('fichier-police').files[0];
+    const depart = fichier ? fichier.name : 'Sour Gummy (par défaut)';
+    const txt = `Fabrique ma police « ${nom} » : inclinaison ${tilt.value}, hauteur ${haut.value}, espace ${esp.value}. Police de départ : ${depart}.`;
+    document.getElementById('resume').value = txt;
+    return txt;
+  }
+  document.getElementById('copier').addEventListener('click', async () => {
+    const txt = resume();
+    try { await navigator.clipboard.writeText(txt); document.getElementById('copie-ok').textContent = 'Copié ✓'; }
+    catch (e) { document.getElementById('resume').select(); document.getElementById('copie-ok').textContent = 'Sélectionne le texte et copie-le (Cmd + C)'; }
+  });
+  document.getElementById('nom-police').addEventListener('input', resume);
+  [tilt, haut, esp].forEach(i => i.addEventListener('input', resume));
+  document.getElementById('fichier-police').addEventListener('change', () => setTimeout(resume, 0));
+  resume();
+
+  decoupe(document.getElementById('alpha'), 'ABCDEFGHIJKLMNOPQRSTUVWXYZ\nÀÂÇÉÈÊËÎÏÔÙÛÜ\n0123456789');
+  rafraichir('texte-phrase', 'phrase');
+  document.fonts.ready.then(appliquer);
+</script>
+</body>
+</html>
+
+</body>
+</html>
